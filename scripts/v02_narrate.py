@@ -27,10 +27,11 @@ LINES = [
     "For the stretch goal: across a molybdenum diselenide hole, the centre is one hundred fifty "
     "to five hundred fifty kelvin hotter than the edge. That gradient forms in microseconds, "
     "so it is the same for both pulse widths.",
-    "In the graphene movie, an F F T lattice index rises from about ten milliwatts, and the "
-    "nine point two milliwatt frame shows layered fringes near point seven five nanometres. "
-    "That rules out the coldest calibration and pins the true temperatures between my two "
-    "hypotheses.",
+    "Both movies crystallise from about ten milliwatts, and on molybdenum diselenide the "
+    "nine point two milliwatt frame already shows a point two six nanometre lattice. Equal "
+    "onsets mean the model overheats molybdenum diselenide; the movies put it near eight "
+    "hundred sixty kelvin for ten milliseconds, and seven hundred fifteen for three hundred "
+    "microseconds.",
     "Recommendation: test three hundred microseconds on molybdenum diselenide as a power ladder "
     "up to fourteen milliwatts. About twelve point four milliwatts matches the ten millisecond "
     "temperature, with twenty five times less energy per pulse.",

@@ -42,12 +42,29 @@
   "by_hypothesis": {
    "H1": {
     "T_at_9p2": 377.07269983934845,
-    "T_at_onset": 387.3865302531765
+    "T_at_onset": 387.3865302531765,
+    "T_mose2_at_its_onset": 562.3561236180828
    },
    "H2": {
     "T_at_9p2": 838.2527812322372,
-    "T_at_onset": 908.7205353060074
+    "T_at_onset": 908.7205353060074,
+    "T_mose2_at_its_onset": 1265.6048709436177
    }
+  }
+ },
+ "same_threshold_test": {
+  "onset_graphene_mW": 10.4,
+  "onset_mose2_mW": 10.0,
+  "implied_mose2_over_graphene_heating": 1.04,
+  "H1": {
+   "model_ratio": 3.075747182311465,
+   "T_threshold_K": 387.3865302531765,
+   "T_mose2_9p2_implied_K": 380.23560783292237
+  },
+  "H2": {
+   "model_ratio": 1.6477406728711714,
+   "T_threshold_K": 908.7205353060074,
+   "T_mose2_9p2_implied_K": 859.8628924815267
   }
  }
 }

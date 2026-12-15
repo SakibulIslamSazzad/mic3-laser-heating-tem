@@ -57,17 +57,24 @@ Values are hole-averaged temperatures (start 298 K), given as nominal [5–95 %]
 
 ## Movies
 
-**FFT crystallinity index.** For each frame we take the peak-to-median ratio of FFT power in the 0.25–0.32 nm (in-plane WSe₂) and 0.60–0.78 nm (layer) bands.
-- In Movie S1 (graphene) the in-plane index stays at baseline up to 9.2 mW, rises from **~10.4 mW**, and peaks near 16 mW.
-- So 9.2 mW is right at the threshold.
+**FFT crystallinity index.** For each frame we take the peak-to-median ratio of FFT power in the 0.25–0.32 nm (in-plane WSe₂) and 0.60–0.78 nm (layer) bands. Each movie uses its own burned-in scale bar (168 px = 5 nm in S1 and 10 nm in S2).
 
-**Annotated region (S1, frame 78, 9.2 mW).** The region shows edge-on layered stacks. Measured spacings are **0.71–0.83 nm**, with the local FFT peak at **0.76 nm**. This matches the ~0.7 nm in the worked example and shows local layered order.
+| Movie | In-plane lattice onset | Behaviour above onset |
+|---|---|---|
+| S1 graphene | ~10.4 mW | peaks near 16 mW |
+| S2 MoSe₂ | ~10.0 mW | rises more gradually, strong from 10–15 mW |
 
-**Movie S2 (MoSe₂).** The crystallinity onset and annotated region are produced by the same scripts once `data/nn1c00571_si_003.mp4` is present.
+**Same-threshold test.** If WSeₓ crystallises at the same temperature on both substrates, nearly equal onset powers mean nearly equal heating per mW. The model instead predicts MoSe₂ heats 1.65× (H2) to 3.1× (H1) more than graphene, so it overheats MoSe₂ relative to graphene. The likely causes are a higher MoSe₂ conductivity or lower precursor absorption on MoSe₂.
+
+**Movie-consistent estimate.** Graphene's onset temperature (≈ 910 K under H2) implies **MoSe₂ ≈ 860 K at 9.2 mW, 10 ms, and ≈ 715 K at 300 µs**. Epitaxial templating would only lower MoSe₂'s threshold, so these are upper bounds. The pulse-width ratio (0.74) does not depend on this.
+
+**Annotated regions (frame 78, 9.2 mW).** Fringe spacings are read on Bragg-filtered images.
+- **S1 graphene:** edge-on layered stacks with spacings of **0.71–0.74 nm** (FFT **0.76 nm**). This is local layered order, as in the worked example (~0.7 nm).
+- **S2 MoSe₂:** in-plane lattice fringes at **0.26 nm** (FFT 0.262 nm). This is the {100} spacing of WSe₂/MoSe₂ (0.28 nm), about 8 % low, which is within the scale-bar calibration. Crystalline WSe₂ registered to the substrate is already present at 9.2 mW.
 
 ## Video
 
-[Narrated walkthrough](video/mic3_c29_laser_heating_video.mp4) (1:53). Frames come from `scripts/v01_frames.py`. The voiceover is synthetic (Kokoro TTS, `scripts/v02_narrate.py`).
+[Narrated walkthrough](video/mic3_c29_laser_heating_video.mp4) (1:56). Frames come from `scripts/v01_frames.py`. The voiceover is synthetic (Kokoro TTS, `scripts/v02_narrate.py`).
 
 ## Run
 

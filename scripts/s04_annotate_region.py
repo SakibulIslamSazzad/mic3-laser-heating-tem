@@ -10,13 +10,12 @@ from matplotlib.patches import Rectangle
 # --- settings ---
 R = "results/"
 FIG = "fig/"
-NM_PER_PX = 5.0 / 168.0
+NM_PER_PX_BY = {"S1": 5.0 / 168.0, "S2": 10.0 / 168.0}
 # per movie: frame file, region box (x0, y0, size), spacing band searched (nm)
 REGIONS = {"S1": {"label": "S1 graphene, 9.2 mW (frame 78)", "box": (425, 170, 140),
-                  "band": (0.45, 1.0)},
-           "S2": {"label": "S2 MoSe2, 9.2 mW (frame 78)", "box": (270, 270, 140),
-                  "band": (0.25, 1.0)}}
-PROFILE_LEN_NM = 4.0
+                  "band": (0.45, 1.0), "smooth": 1.5, "prof_nm": 3.0, "half": 2},
+           "S2": {"label": "S2 MoSe2, 9.2 mW (frame 78)", "box": (408, 360, 128),
+                  "band": (0.25, 0.35), "smooth": 0.6, "prof_nm": 1.6, "half": 1}}
 
 summary = {}
 for mid, cfg in REGIONS.items():
@@ -28,6 +27,7 @@ for mid, cfg in REGIONS.items():
     if g.ndim == 0:
         print("no frame stored for", mid)
         continue
+    NM_PER_PX = NM_PER_PX_BY[mid]
     x0, y0, s = cfg["box"]
     crop = g[y0:y0 + s, x0:x0 + s].astype(np.float64)
     c = (crop - crop.mean()) / crop.std()
@@ -45,24 +45,29 @@ for mid, cfg in REGIONS.items():
     fxp = float(np.sum(FX[sl] * wts) / wts.sum())
     fyp = float(np.sum(FY[sl] * wts) / wts.sum())
     d_fft = 1.0 / np.hypot(fxp, fyp)
+    # Bragg filter: keep only the +/- spot pair, then read fringes on the filtered image
+    sig_f = 0.25 * np.hypot(fxp, fyp)
+    FXu = np.fft.ifftshift(FX)
+    FYu = np.fft.ifftshift(FY)
+    mask = np.exp(-((FXu - fxp) ** 2 + (FYu - fyp) ** 2) / (2 * sig_f ** 2))
+    mask = mask + np.exp(-((FXu + fxp) ** 2 + (FYu + fyp) ** 2) / (2 * sig_f ** 2))
+    filt = np.real(np.fft.ifft2(np.fft.fft2(c) * mask))
     # line profile along the fringe normal (direction of the FFT peak)
     ux, uy = fxp / np.hypot(fxp, fyp), fyp / np.hypot(fxp, fyp)
-    n_px = int(PROFILE_LEN_NM / NM_PER_PX)
+    n_px = int(cfg["prof_nm"] / NM_PER_PX)
     tt = np.arange(n_px) - n_px / 2
     cx, cy = s / 2, s / 2
     xs = cx + tt * ux
     ys = cy + tt * uy
-    prof = ndimage.map_coordinates(ndimage.gaussian_filter(crop, 1.5), [ys, xs], order=1)
-    # band average across 9 parallel lines to cut noise
-    acc = np.zeros_like(prof)
-    for o in range(-4, 5):
-        acc += ndimage.map_coordinates(ndimage.gaussian_filter(crop, 1.5),
-                                       [ys + o * ux, xs - o * uy], order=1)
-    prof = acc / 9.0
+    acc = np.zeros(n_px)
+    for o in range(-6, 7):
+        acc += ndimage.map_coordinates(filt, [ys + o * ux, xs - o * uy], order=1)
+    prof = acc / 13.0
     pos_nm = tt * NM_PER_PX
     # minima (dark fringes) of the profile
-    mins = [i for i in range(2, len(prof) - 2)
-            if prof[i] == prof[i - 2:i + 3].min() and prof[i] < np.median(prof)]
+    hw = cfg["half"]
+    mins = [i for i in range(hw, len(prof) - hw)
+            if prof[i] == prof[i - hw:i + hw + 1].min() and prof[i] < 0]
     mins_nm = [float(pos_nm[i]) for i in mins]
     gaps = list(np.diff(mins_nm))
     summary[mid] = {"d_fft_nm": float(d_fft), "fringe_minima_nm": mins_nm,
@@ -93,7 +98,7 @@ for mid, cfg in REGIONS.items():
     for i in mins:
         axs[3].axvline(pos_nm[i], color="r", lw=0.8, ls=":")
     axs[3].set_xlabel("position along fringe normal (nm)")
-    axs[3].set_ylabel("intensity (a.u.)")
+    axs[3].set_ylabel("Bragg-filtered intensity (a.u.)")
     axs[3].set_title("spacings: " + ", ".join("%.2f" % x for x in gaps) + " nm")
     fig.tight_layout()
     fig.savefig(FIG + "f04_region_%s.png" % mid, dpi=85)

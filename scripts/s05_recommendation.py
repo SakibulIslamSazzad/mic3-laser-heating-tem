@@ -84,6 +84,25 @@ if "S2" in cry and cry["S2"]["onset_mW"]["inplane_0.28nm"]:
         dTm = float(np.interp(10e-3, m[:, 0], m[:, 2]) - T0)
         rec["graphene_onset"]["by_hypothesis"][hyp]["T_mose2_at_its_onset"] = T0 + dTm * on2 / P_NOM
         print("%s: MoSe2 hole T at its onset (%.1f mW): %.0f K" % (hyp, on2, T0 + dTm * on2 / P_NOM))
+# --- same-threshold test: if WSex crystallises at the same T on both substrates, ---
+# --- the onset powers imply the MoSe2 / graphene heating ratio directly            ---
+if "S2" in cry and onset and cry["S2"]["onset_mW"]["inplane_0.28nm"]:
+    on2 = cry["S2"]["onset_mW"]["inplane_0.28nm"]
+    implied_ratio = onset / on2
+    rec["same_threshold_test"] = {"onset_graphene_mW": onset, "onset_mose2_mW": on2,
+                                  "implied_mose2_over_graphene_heating": implied_ratio}
+    for hyp in ["H1", "H2"]:
+        g = tr["%s_S1_graphene_10_ms" % hyp]
+        m = tr["%s_S2_MoSe2_10_ms" % hyp]
+        dTg = float(np.interp(10e-3, g[:, 0], g[:, 2]) - T0)
+        dTm = float(np.interp(10e-3, m[:, 0], m[:, 2]) - T0)
+        tc = T0 + dTg * onset / P_NOM
+        tm_implied = T0 + (tc - T0) * P_NOM / on2
+        rec["same_threshold_test"][hyp] = {"model_ratio": dTm / dTg, "T_threshold_K": tc,
+                                           "T_mose2_9p2_implied_K": tm_implied}
+        print("%s: model MoSe2/graphene heating ratio %.2f vs implied by onsets %.2f; "
+              "threshold %.0f K -> MoSe2 at 9.2 mW, 10 ms ~ %.0f K"
+              % (hyp, dTm / dTg, implied_ratio, tc, tm_implied))
 json.dump(rec, open(R + "recommendation.json", "w"), indent=1)
 
 # --- figure: radial profiles at end of pulse ---

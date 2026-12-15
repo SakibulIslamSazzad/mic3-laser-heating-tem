@@ -12,7 +12,7 @@ D = "data/"
 R = "results/"
 FIG = "fig/"
 MOVIES = [("S1", "graphene", "nn1c00571_si_002.mp4"), ("S2", "mose2", "nn1c00571_si_003.mp4")]
-NM_PER_PX = 5.0 / 168.0          # 5 nm scale bar spans ~168 px in the 678 px frames
+NM_PER_PX = {"S1": 5.0 / 168.0, "S2": 10.0 / 168.0}   # burned-in scale bars: 168 px = 5 nm (S1), 10 nm (S2)
 CROP = (60, 60, 600, 560)        # x0, y0, x1, y1: avoids the power label and scale bar
 BANDS = {"inplane_0.28nm": (0.25, 0.32), "layer_0.68nm": (0.60, 0.78)}
 
@@ -24,7 +24,7 @@ h = CROP[3] - CROP[1]
 w = CROP[2] - CROP[0]
 fy = np.fft.fftfreq(h)[:, None]
 fx = np.fft.fftfreq(w)[None, :]
-fr = np.hypot(fx, fy) / NM_PER_PX            # cycles per nm
+fr_px = np.hypot(fx, fy)                      # cycles per pixel
 win = np.outer(np.hanning(h), np.hanning(w))
 
 out = {}
@@ -32,6 +32,7 @@ for mid, sub, fname in MOVIES:
     if not os.path.exists(D + fname):
         print("missing", fname, "- skipped")
         continue
+    fr = fr_px / NM_PER_PX[mid]                # cycles per nm for this movie
     cap = cv2.VideoCapture(D + fname)
     rows = []
     k = 0
