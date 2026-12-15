@@ -46,6 +46,8 @@ FIXED = {"t_graphene": 0.335e-9, "t_mose2": 0.65e-9, "rc_graphene": 1.6e6,
          "rc_mose2": 2.0e6, "rc_prec": 1.8e6, "k_prec": 0.5,
          "eps_film": 0.05, "eps_sin": 0.10, "abs_sin": 0.0002}
 CW_SLOPE_NOMINAL = 15.3          # K/mW, our O'Donnell inversion of Fig. S10
+# extra nominal H2 runs with higher MoSe2 conductivity (movie-constrained test, s06)
+KAPPA_SCAN = [100.0, 150.0, 250.0, 400.0, 700.0, 1200.0]
 
 # --- radial grid (fine inside the hole and beam, geometric outside) ---
 r_fine = np.arange(0.0, 8e-6, 0.025e-6)
@@ -68,6 +70,17 @@ for i in range(N_MC + 2):
         d["cw_slope"] = CW_SLOPE_NOMINAL
     else:
         d["cal_all"] = int(rng.random() < 0.5)
+    d["kind"] = "nominal" if i < 2 else "mc"
+    draws.append(d)
+for kap in KAPPA_SCAN:
+    d = {}
+    for k, (lo, hi) in RANGES.items():
+        d[k] = 0.5 * (lo + hi)
+    d["k_mose2"] = kap
+    d["spot_is_fwhm"] = 0
+    d["cal_all"] = 0
+    d["cw_slope"] = CW_SLOPE_NOMINAL
+    d["kind"] = "kscan"
     draws.append(d)
 
 results = []
@@ -182,7 +195,8 @@ for i, d in enumerate(draws):
                         "slope_geom": slope_geom, "P_abs_hole_uW": p_abs_hole * 1e6,
                         "lumped_tau_s": float(best[1]), "lumped_G_W_per_K": float(G1),
                         "lumped_C_J_per_K": float(G1 * best[1]),
-                        "spot_is_fwhm": d["spot_is_fwhm"], "cal_all": d["cal_all"]})
+                        "spot_is_fwhm": d["spot_is_fwhm"], "cal_all": d["cal_all"],
+                        "kind": d["kind"], "inputs": {k: float(d[k]) for k in RANGES}})
         if i < 2:
             traces["H%d|%s" % (2 - d["cal_all"], name)] = {"t": tt, "centre": rec_c, "hole": rec_h, "edge": rec_e,
                             "tau": best[1], "amp": best[2], "r": rn.copy(),
@@ -221,7 +235,7 @@ for name, sub, pulse_ms in CASES:
     rr = [x for x in results if x["case"] == name]
     nom = rr[0]
     nom2 = rr[1]
-    mc = rr[2:]
+    mc = [x for x in rr if x["kind"] == "mc"]
     s = {}
     for key in ["T_end_hole", "T_end_centre", "centre_minus_edge", "lumped_tau_s",
                 "lumped_G_W_per_K", "lumped_C_J_per_K", "P_abs_hole_uW", "T_after_cool"]:
@@ -242,8 +256,8 @@ for name, sub, pulse_ms in CASES:
           % (name, nom["T_end_hole"], *s["T_end_hole_cal_all_1"], nom2["T_end_hole"],
              *s["T_end_hole_cal_all_0"], nom["centre_minus_edge"], nom2["centre_minus_edge"]))
 summary["eta"] = {"nominal": results[0]["eta"],
-                  "p05": float(np.percentile([x["eta"] for x in results[2:]], 5)),
-                  "p95": float(np.percentile([x["eta"] for x in results[2:]], 95))}
+                  "p05": float(np.percentile([x["eta"] for x in results if x["kind"] == "mc"], 5)),
+                  "p95": float(np.percentile([x["eta"] for x in results if x["kind"] == "mc"], 95))}
 summary["cw_geometry_only_K_per_mW"] = results[0]["slope_geom"]
 json.dump(summary, open(R + "heat_summary.json", "w"), indent=1)
 json.dump(results, open(R + "heat_mc.json", "w"))
@@ -286,7 +300,7 @@ axs[1].set_ylabel("hole-averaged temperature (K)")
 axs[1].set_title("log time; dotted = one-temperature (C, G) fit to H2")
 for name, sub, pulse_ms in CASES:
     for flag, hatch in [(1, None), (0, "//")]:
-        v = [x["T_end_hole"] for x in results[2:] if x["case"] == name and x["cal_all"] == flag]
+        v = [x["T_end_hole"] for x in results if x["kind"] == "mc" and x["case"] == name and x["cal_all"] == flag]
         axs[2].hist(v, bins=25, alpha=0.45, color=cols[name], hatch=hatch,
                     label="%s, H%d" % (name, 2 - flag))
 axs[2].set_xlabel("end-of-pulse hole temperature (K)")

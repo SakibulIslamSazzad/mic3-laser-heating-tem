@@ -55,6 +55,20 @@ Values are hole-averaged temperatures (start 298 K), given as nominal [5–95 %]
 
 **Stretch goal: center-to-edge difference.** At the end of the 300 µs pulse, the hole center is **151 K (H1) to 554 K (H2) hotter than the hole edge** on MoSe₂. Graphene shows 10–68 K. This gradient sets up within microseconds, so it is identical at 10 ms. It does not change the pulse-width recommendation. It does mean crystallisation should start near the hole center, so images should be taken there. "The temperature" of the region is a hole average.
 
+## How the assumptions drive the ranges
+
+![sensitivity](fig/f06_sensitivity.png)
+
+The Spearman rank correlations over 300 Monte Carlo draws are plotted in `fig/f06_sensitivity.png`.
+
+- **Absolute temperatures.** These are set by the **absorbed-power assumption**: H1 vs H2 gives |ρ| ≈ 0.85–0.9 for every case. Heat loss comes second, through κ_graphene for graphene, and through κ_MoSe₂ and the sink radius for MoSe₂.
+- **The 300 µs / 10 ms ratio.** This is set only by the **beam size and the heat-loss path**: spot = FWHM vs 1/e² gives ρ = −0.86, κ_MoSe₂ gives −0.47 and κ_SiN gives +0.22. Absorbed power, H1 vs H2 and the CW calibration do not matter for it. So the recommendation does not depend on the most uncertain input, and a measured beam profile would tighten it most.
+- **Why the MoSe₂ ranges overlap.** The 10 ms and 300 µs ranges overlap, for example 476–571 K vs 421–495 K under H1, because both share the same uncertain inputs. Within any single draw, the 300 µs pulse is cooler in **100 % of 300 draws**, by **51–265 K** (median 88 K). The ratio is 0.65–0.78 (median 0.71).
+- **Movie-constrained check.** We force MoSe₂ to heat like graphene per mW, as the equal onsets imply, in two ways.
+    - Scaling MoSe₂'s absorbed power by 0.63 leaves the ratio at **0.74**.
+    - Raising κ_MoSe₂ to an implausible ≈ 460 W/m/K gives a ratio of **0.68**. The matched power is then 13.5 mW and the center-to-edge difference falls to ≈ 90 K.
+    - Either way, the 9.2–14 mW ladder brackets the matched power.
+
 ## Movies
 
 **FFT crystallinity index.** For each frame we take the peak-to-median ratio of FFT power in the 0.25–0.32 nm (in-plane WSe₂) and 0.60–0.78 nm (layer) bands. Each movie uses its own burned-in scale bar (168 px = 5 nm in S1 and 10 nm in S2).
@@ -79,7 +93,7 @@ Values are hole-averaged temperatures (start 298 K), given as nominal [5–95 %]
 ## Run
 
 ```bash
-pip install numpy scipy pandas matplotlib opencv-python jupyter
+pip install -r requirements.txt
 jupyter nbconvert --to notebook --execute laser_heating_tem.ipynb     # ~1 min, CPU only
 ```
 

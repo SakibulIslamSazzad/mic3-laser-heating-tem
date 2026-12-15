@@ -27,7 +27,7 @@ for x in mc:
     by_draw.setdefault(x["draw"], {})[x["case"]] = x
 ratios = {"H1": [], "H2": []}
 for dr, cs in by_draw.items():
-    if dr < 2:
+    if cs["S2 MoSe2, 10 ms"]["kind"] != "mc":
         continue
     r10 = cs["S2 MoSe2, 10 ms"]["T_end_hole"] - T0
     r03 = cs["S2 MoSe2, 300 us"]["T_end_hole"] - T0
