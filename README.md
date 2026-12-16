@@ -101,6 +101,16 @@ Or run `scripts/s01…s05` in order from the repository root.
 
 The scripts are flat (no functions). Power, pulse widths and all physical ranges are variables at the top of `scripts/s02_heat_model.py`.
 
+## Timeline (disclosure)
+
+The challenges were posted on the Miro board on Dec 14, 2026; the hackathon officially launched Dec 15, 10:00 AM EST.
+Work on this entry started after the challenge was posted and before the official launch:
+
+* **Before launch (Dec 15, 1:02 – 1:15 AM EST):** two-timescale heat model, end-of-pulse temperatures, CW calibration, Movie S1/S2 analysis and first video (commits `e0f87b5`, `3a157a1`).
+* **After launch (Dec 15, 12:22 PM EST onward):** sensitivity ranking, paired-overlap analysis, movie-constrained checks, updated video and write-up (commit `f8283b7` and later).
+
+No work on this problem predates the challenge release. The full commit history is public.
+
 ## Data
 
 - **`data/*.csv`:** the verified starter package by Ben Wolf (Waviks): exposure metadata, digitised Fig. S5 pulse schedule, Fig. S10 CW EELS peaks, and the frame-to-power map.
